@@ -13,53 +13,50 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <style>
-:root{--body:#ffd21f;--ink:#1d1a33;--red:#ef4130;--paper:#fff8dc;--thumb:68px}
+:root{--body:#ffd21f;--ink:#1d1a33;--red:#ef4130;--paper:#fff8dc;--thumb:58px}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--body);color:var(--ink);
   font-family:"Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN W4","Kosugi Maru","Noto Sans CJK JP","Noto Sans JP",sans-serif;font-weight:700}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;
-  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-#stage{position:relative;flex:1;min-height:0;min-width:0;border-radius:26px;overflow:hidden;background:var(--ink)}
+#app{position:fixed;inset:0;background:var(--ink);--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--b:env(safe-area-inset-bottom)}
+#stage{position:absolute;inset:0}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--paper);padding:9px 18px;border-radius:99px;
+#toast{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--paper);padding:8px 18px;border-radius:99px;
   font-size:17px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #flash.on{animation:fl .35s ease-out}
 @keyframes fl{from{opacity:1}to{opacity:0}}
-
-#panel{flex:none;display:flex;flex-direction:column;gap:10px;padding-top:12px}
-#fx{display:flex;gap:10px;overflow-x:auto;padding:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* ファインダーは常に全画面。ボタンは上に重ねる */
+#fx{position:absolute;left:0;right:0;bottom:calc(104px + var(--b));display:flex;gap:9px;overflow-x:auto;padding:5px max(12px,var(--r)) 5px max(12px,var(--l));scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #fx::-webkit-scrollbar{display:none}
-.fx{flex:none;width:calc(var(--thumb) + 8px);display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;line-height:1.2;white-space:nowrap}
-.fx canvas{width:var(--thumb);height:var(--thumb);border-radius:50%;background:var(--ink);display:block}
-.fx[aria-pressed=true] canvas{box-shadow:0 0 0 4px var(--red);animation:blob 2.4s ease-in-out infinite}
-.fx[aria-pressed=true]{color:#a81a0c}
-@keyframes blob{0%,100%{border-radius:58% 42% 46% 54%/46% 56% 44% 54%}33%{border-radius:42% 58% 60% 40%/58% 42% 58% 42%}66%{border-radius:52% 48% 38% 62%/40% 60% 46% 54%}}
-#keys{display:flex;align-items:center;justify-content:space-around}
-.key{width:62px;height:62px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;overflow:hidden}
-.key svg{width:32px;height:32px}
+.fx{flex:none;width:calc(var(--thumb) + 10px);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;line-height:1.2;white-space:nowrap;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}
+.fx i{width:var(--thumb);height:var(--thumb);border-radius:50%;background:var(--ink) url(thumbs.jpg);display:block;box-shadow:0 0 0 2px var(--paper)}
+.fx[aria-pressed=true] i{box-shadow:0 0 0 5px var(--red);border-radius:58% 42% 46% 54%/46% 56% 44% 54%}
+.fx[aria-pressed=true]{color:var(--body)}
+#keys{position:absolute;left:0;right:0;bottom:calc(10px + var(--b));display:flex;align-items:center;justify-content:space-around;pointer-events:none}
+#keys button{pointer-events:auto}
+.key{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 2px var(--paper)}
+.key svg{width:29px;height:29px}
 .key img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-#shot{width:84px;height:84px;border-radius:50%;background:var(--red);border:6px solid var(--paper);box-shadow:0 0 0 4px var(--ink)}
+#shot{width:80px;height:80px;border-radius:50%;background:var(--red);border:6px solid var(--paper);box-shadow:0 0 0 3px var(--ink)}
 #shot:active{transform:scale(.9)}
-
 @media (orientation:landscape){
-  #app{flex-direction:row}
-  #panel{padding:0 0 0 14px;flex-direction:row;gap:14px}
-  #fx{display:grid;grid-template-columns:1fr 1fr;align-content:safe center;gap:12px 8px;overflow:hidden auto}
-  #keys{flex-direction:column}
+  #fx{right:calc(100px + var(--r));bottom:calc(4px + var(--b));padding-right:12px}
+  #keys{left:auto;top:0;bottom:0;right:calc(12px + var(--r));flex-direction:column;justify-content:space-evenly}
 }
+@media (orientation:landscape) and (max-height:500px){:root{--thumb:48px}.fx{font-size:10px;gap:3px}}
 @media (min-width:700px) and (min-height:600px){
-  :root{--thumb:88px}
-  .fx{font-size:15px}
+  :root{--thumb:84px}
+  .fx{font-size:14px}
   #toast{font-size:22px}
-  .key{width:80px;height:80px}.key svg{width:40px;height:40px}
-  #shot{width:112px;height:112px}
+  .key{width:76px;height:76px}.key svg{width:38px;height:38px}
+  #shot{width:108px;height:108px}
+  #fx{bottom:calc(136px + var(--b))}
 }
-@media (min-width:700px) and (min-height:600px) and (orientation:portrait){#fx{justify-content:safe center;flex-wrap:wrap}}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){#fx{right:calc(140px + var(--r));bottom:calc(8px + var(--b))}#keys{right:calc(18px + var(--r))}}
 
 .sheet{position:fixed;inset:0;background:var(--body);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
   padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center}
@@ -69,6 +66,8 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #start h1 span{display:inline-block;animation:gun 2.6s ease-in-out infinite;transform-origin:50% 90%}
 #start h1 span:nth-child(2){animation-delay:-.6s}#start h1 span:nth-child(3){animation-delay:-1.2s}#start h1 span:nth-child(4){animation-delay:-1.8s}
 @keyframes gun{0%,100%{transform:skewX(-14deg) scale(1.08,.9)}50%{transform:skewX(14deg) scale(.9,1.14)}}
+#for{font-size:20px;margin-top:-12px}
+#credit{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));font-size:13px}
 #msg{font-size:17px;line-height:1.7;max-width:26em}
 #viewer{background:var(--ink);z-index:6}
 #viewer img{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:18px;-webkit-touch-callout:default}
@@ -79,27 +78,28 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #grid{flex:1;min-height:0;width:100%;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:max-content;gap:10px}
 #grid button{aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--ink)}
 #grid img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-height:420px){#start{gap:12px}#start h1{font-size:52px}#for{margin-top:-4px}#msg{line-height:1.45}#start .big{min-height:52px}#credit{bottom:6px;right:16px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage"><canvas id="view"></canvas><div id="toast" role="status"></div><div id="flash"></div></div>
-  <div id="panel">
     <div id="fx"></div>
     <div id="keys">
       <button class="key" id="albumBtn" aria-label="アルバム"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></button>
       <button id="shot" aria-label="しゃしんをとる"></button>
       <button class="key" id="flip" aria-label="カメラのむきをかえる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5"/></svg></button>
     </div>
-  </div>
 </div>
 <video id="video" playsinline muted autoplay style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></video>
 
 <div class="sheet" id="start">
   <h1 aria-label="ぐにゃカム"><span>ぐ</span><span>に</span><span>ゃ</span><span>カム</span></h1>
+  <p id="for">for えーたん</p>
   <p id="msg">カメラを つかうよ。<br>しゃしんは このきかいの なかだけ。</p>
   <button class="big" id="go">はじめる</button>
+  <p id="credit">© 2026 kakko</p>
 </div>
 <div class="sheet" id="viewer" hidden>
   <img id="photo" alt="とったしゃしん">
@@ -117,24 +117,65 @@ const view=$('view'),video=$('video');
 /* ───────── エフェクト ─────────
    追加するときは FX に1つ足すだけ。
    uv: 画面の位置(左上0,0 右下1,1) / T: 指の位置 / t: 秒 / asp: 横÷縦
-   cam(uv): カメラの色 / past(uv,0〜1): 過去の映像(1が一番昔) */
+   cam(uv): カメラの色 / past(uv,0〜1): 過去の映像(1が一番昔)
+   V: 声の大きさ0〜1(使うとマイクを開く) / edges(uv): りんかく / hash(vec2): でたらめな数
+   足したら tools/make-thumbs.py でボタンの絵(thumbs.jpg)を作り直す */
 const FX=[
  {name:'ひっぱる',tip:'ゆびで ひっぱって！',code:`
    for(int i=0;i<10;i++){vec2 d=(uv-uTo[i])*A;uv-=(uTo[i]-uFrom[i])*exp(-dot(d,d)/.035);}
    return cam(uv);`},
+ {name:'こえぐにゃ',tip:'おおきな こえを だして！',code:`
+   float w=.004+.13*V,f=9.+8.*V;
+   return cam(uv+w*vec2(sin(uv.y*f+t*7.)/max(asp,.6),cos(uv.x*asp*f+t*6.)));`},
+ {name:'こえぷくー',tip:'おおきな こえを だして！',code:`
+   vec2 q=(uv-T)*A;float r=length(q)/(.8*min(asp,1.));
+   return cam(T+q*mix(mix(1.,.1,V),1.,smoothstep(0.,1.,r))/A);`},
+ {name:'こえばくはつ',tip:'わっ！って いってみて',code:`
+   vec2 g=vec2(9.)*A/min(asp,1.),c=floor(uv*g);vec2 d=(c+.5)/g-T;
+   float h=hash(c+floor(t*8.)*step(.25,V));
+   vec2 u=uv-d*V*(.5+h)+(vec2(hash(c+3.),hash(c+7.))-.5)*V*.35;
+   return cam(u)+vec3(1.,.45,.05)*V*V*h*.6;`},
  {name:'ぎょがん',tip:'ゆびで うごかせるよ',code:`
    vec2 q=(uv-T)*A;float r=length(q)/(.62*min(asp,1.));
    return cam(T+q*mix(.22,1.,smoothstep(0.,1.,r))/A);`},
+ {name:'でかめ',tip:'まるに めを あわせてね',code:`
+   float m=min(asp,1.);
+   for(int i=0;i<2;i++){vec2 c=T+vec2(i==0?-.17:.17,0.)*m/A;vec2 q=(uv-c)*A;float r=length(q)/(.17*m);
+     if(r<1.)return cam(c+q*mix(.38,1.,r*r*r)/A);}
+   return cam(uv);`},
+ {name:'ちびがお',tip:'ゆびで うごかせるよ',code:`
+   vec2 q=(uv-T)*A;float r=length(q)/(.6*min(asp,1.));
+   return cam(T+q*mix(2.7,1.,smoothstep(0.,1.,r))/A);`},
  {name:'うずまき',tip:'ゆびで うごかせるよ',code:`
    vec2 q=(uv-T)*A;float k=max(0.,1.-length(q)/(.75*min(asp,1.)));
    float a=k*k*(5.+1.5*sin(t*1.3)),s=sin(a),c=cos(a);
    return cam(T+mat2(c,s,-s,c)*q/A);`},
- {name:'なみなみ',tip:'うえしたで つよさが かわるよ',code:`
-   float w=.012+.075*(1.-T.y),f=8.+22.*T.x;
-   return cam(uv+w*vec2(sin(uv.y*f+t*3.)/max(asp,.6),cos(uv.x*asp*f+t*2.4)));`},
  {name:'びよーん',tip:'のばす ばしょを さわって',code:`
    float d=uv.y-T.y,k=.2+.08*sin(t*2.);
    uv.y=T.y+d*mix(k,1.,smoothstep(0.,.55,abs(d)));return cam(uv);`},
+ {name:'よこのび',tip:'のばす ばしょを さわって',code:`
+   float d=(uv.x-T.x)*asp,k=.22+.08*sin(t*2.);
+   uv.x=T.x+d*mix(k,1.,smoothstep(0.,.5*min(asp,1.),abs(d)))/asp;return cam(uv);`},
+ {name:'とろける',tip:'さわった ところから とけるよ',code:`
+   float d=max(0.,uv.y-T.y),n=.5+.5*sin(uv.x*asp*17.+sin(uv.x*asp*31.)*1.5+t*.6);
+   uv.y=min(uv.y,T.y)+d*mix(.95,.12,n*(.75+.25*sin(t)));uv.x+=.02*sin(uv.y*20.+t)*step(.001,d);return cam(uv);`},
+ {name:'なみなみ',tip:'うえしたで つよさが かわるよ',code:`
+   float w=.012+.075*(1.-T.y),f=8.+22.*T.x;
+   return cam(uv+w*vec2(sin(uv.y*f+t*3.)/max(asp,.6),cos(uv.x*asp*f+t*2.4)));`},
+ {name:'はもん',tip:'みずを さわってみて',code:`
+   vec2 q=(uv-T)*A;float r=length(q),w=sin(r*42.-t*7.)*exp(-r*2.2);
+   return cam(uv+q/max(r,.01)*w*.045/A)+w*.09;`},
+ {name:'ぐにゃタイム',tip:'ゆっくり うごいてみて！',code:`
+   return past(uv,min(1.,abs(uv.y-T.y)*1.7));`},
+ {name:'おばけ',tip:'うごくと おばけが でるよ',code:`
+   vec3 c=past(uv,0.);
+   c=mix(c,past(uv,.3)*vec3(.6,1.,.9),.4);c=mix(c,past(uv,.62)*vec3(.6,.8,1.3),.33);return mix(c,past(uv,.97)*vec3(1.1,.7,1.4),.27)*1.08;`},
+ {name:'にじおばけ',tip:'てを ふってみて',code:`
+   return vec3(past(uv,0.).r,past(uv,.28).g,past(uv,.56).b);`},
+ {name:'バラバラ',tip:'うごくと バラバラに なるよ',code:`
+   vec2 c=floor(uv*7.*A/min(asp,1.));return past(uv,hash(c));`},
+ {name:'かがみ',tip:'ゆびで まんなかが うごくよ',code:`
+   uv.x=T.x-abs(uv.x-T.x);return cam(uv);`},
  {name:'まんげきょう',tip:'ゆびで もようが かわるよ',code:`
    vec2 q=(uv-.5)*A;float r=length(q),seg=6.28318/8.,a=atan(q.y,q.x)+t*.15;
    a=abs(mod(a,seg)-seg*.5)+t*.1;
@@ -144,22 +185,67 @@ const FX=[
    if(mod(c.x+c.y,2.)>.5)f.x=1.-f.x;
    vec3 tint=.62+.38*cos(6.28318*(fract((c.x+c.y*n)*.37)+vec3(0.,.33,.67)));
    return mix(vec3(lum(cam(f))),cam(f),.5)*tint*1.35;`},
- {name:'サーモ',tip:'うえしたで おんどが かわるよ',code:`
-   float v=clamp(lum(cam(uv))*1.15+(.5-T.y)*.7,0.,1.);
-   vec3 c=mix(vec3(.03,.0,.22),vec3(.42,.0,.62),smoothstep(0.,.25,v));
-   c=mix(c,vec3(.95,.12,.25),smoothstep(.22,.5,v));c=mix(c,vec3(1.,.75,.05),smoothstep(.48,.75,v));
-   return mix(c,vec3(1.,1.,.88),smoothstep(.74,1.,v));`},
+ {name:'むげん',tip:'ずっと つづくよ',code:`
+   vec2 q=uv-.5;float m=max(max(abs(q.x),abs(q.y))*2.,.001),b=2.1;
+   float k=pow(b,fract(log(m)/log(b)-t*.35)-1.);return cam(.5+q/m*k)*mix(.55,1.05,smoothstep(1.,.9,k)+.2);`},
+ {name:'パズル',tip:'ひとりでに うごく パズル',code:`
+   float n=4.;vec2 g=uv*n,c=floor(g);float s=t*.6,k=floor(s),f=smoothstep(.0,.6,fract(s));
+   float row=mod(k,n),a=floor(k/2.)+(mod(k,2.)<1.?f:1.),b=floor(k/2.)+(mod(k,2.)<1.?0.:f);
+   vec2 u=uv;u.x=fract(u.x+(mod(c.y,2.)*2.-1.)*a/n);float cx=floor(u.x*n);u.y=fract(u.y+(mod(cx,2.)*2.-1.)*b/n);
+   vec2 e=abs(fract(u*n)-.5);return cam(u)*(max(e.x,e.y)>.485?.25:1.);`},
+ {name:'みずうみ',tip:'うえしたで みずが うごくよ',code:`
+   float d=uv.y-T.y;if(d<0.)return cam(uv);
+   float w=.006+d*.05;vec2 u=vec2(uv.x+w*sin(d*70./(1.+d*4.)-t*4.),T.y-d+w*.5*sin(d*110.-t*5.));
+   return cam(u)*vec3(.55,.8,.95)+vec3(0.,.03,.08);`},
+ {name:'マンガ',tip:'まんがの ひとに なれるよ',code:`
+   vec3 c=cam(uv);float v=lum(c),e=smoothstep(.16,.34,edges(uv));
+   vec2 p=mat2(.7,.7,-.7,.7)*(uv*A*75.);float d=length(fract(p)-.5);
+   vec3 k=floor(pow(c,vec3(.8))*4.+.5)/4.;k=mix(vec3(lum(k)),k,1.6);
+   k=mix(k,k*.45,step(d,(.62-v)*.8));return k*(1.-e);`},
+ {name:'えんぴつ',tip:'えに なっちゃった',code:`
+   float v=lum(cam(uv)),e=smoothstep(.08,.45,edges(uv));vec2 p=uv*A*190.;
+   float h=smoothstep(.55,.3,v)*step(.55,fract((p.x+p.y)*.35))*.38+smoothstep(.32,.12,v)*step(.5,fract((p.x-p.y)*.35))*.35;
+   return vec3(.98,.96,.9)*(1.-h)*(1.-e*.85);`},
  {name:'ドット',tip:'うえしたで あらさが かわるよ',code:`
    float n=floor(mix(130.,34.,T.y));vec2 g=n*A/min(asp,1.),c=floor(uv*g);
    vec2 b=mod(c,4.);float m=mod(b.x,2.)*2.+mod(b.y,2.)*3.-mod(b.x,2.)*mod(b.y,2.)*4.;
    vec2 h=floor(b/2.);float m2=h.x*2.+h.y*3.-h.x*h.y*4.;
    float v=smoothstep(.05,.85,lum(cam((c+.5)/g))),q=floor(v*3.+(m*4.+m2+.5)/16.);
    return q<1.?vec3(.11,.1,.27):q<2.?vec3(.55,.2,.5):q<3.?vec3(.98,.5,.4):vec3(1.,.93,.7);`},
- {name:'ぐにゃタイム',tip:'ゆっくり うごいてみて！',code:`
-   return past(uv,min(1.,abs(uv.y-T.y)*1.7));`}
+ {name:'ブロック',tip:'うえしたで おおきさが かわるよ',code:`
+   vec2 g=floor(mix(56.,16.,T.y))*A/min(asp,1.),f=fract(uv*g)-.5;vec3 c=cam((floor(uv*g)+.5)/g);
+   c=floor(c*6.+.5)/6.;float r=length(f),l=dot(normalize(f+.0001),vec2(-.7));
+   c+=smoothstep(.06,.0,abs(r-.32))*l*.28;c*=max(abs(f.x),abs(f.y))>.46?.72:1.;return c;`},
+ {name:'ステンド',tip:'ステンドグラスだよ',code:`
+   vec2 g=uv*A*mix(26.,9.,T.y),c=floor(g);float a=9.,b=9.;vec2 best=c;
+   for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o=c+vec2(x,y),q=o+.15+.7*vec2(hash(o),hash(o+5.));float d=length(g-q);
+     if(d<a){b=a;a=d;best=q;}else if(d<b)b=d;}
+   vec3 k=cam(best/A/mix(26.,9.,T.y));k=mix(vec3(lum(k)),k,1.7)*1.15;return k*smoothstep(.03,.12,b-a);`},
+ {name:'ネオン',tip:'いろが かわるよ',code:`
+   float e=edges(uv);
+   return cam(uv)*.12+smoothstep(.1,.55,e)*(.55+.45*cos(6.28318*(uv.y*.6+uv.x*.3+t*.15+vec3(0.,.33,.67))))*1.5;`},
+ {name:'サーモ',tip:'うえしたで おんどが かわるよ',code:`
+   float v=clamp(lum(cam(uv))*1.15+(.5-T.y)*.7,0.,1.);
+   vec3 c=mix(vec3(.03,.0,.22),vec3(.42,.0,.62),smoothstep(0.,.25,v));
+   c=mix(c,vec3(.95,.12,.25),smoothstep(.22,.5,v));c=mix(c,vec3(1.,.75,.05),smoothstep(.48,.75,v));
+   return mix(c,vec3(1.,1.,.88),smoothstep(.74,1.,v));`},
+ {name:'サイケ',tip:'ゆびで いろが かわるよ',code:`
+   float v=lum(cam(uv));
+   return .5+.5*cos(6.28318*(v*(1.+2.5*T.x)+t*.2+T.y+vec3(0.,.33,.67)));`},
+ {name:'ブラウンかん',tip:'むかしの テレビだよ',code:`
+   vec2 q=uv-.5;q*=1.+dot(q,q)*.45;vec2 u=q+.5;
+   if(abs(q.x)>.5||abs(q.y)>.5)return vec3(.03);
+   u.x+=.004*sin(u.y*9.+t*3.)+.02*smoothstep(.04,.0,abs(fract(u.y-t*.12)-.5));
+   vec3 c=vec3(cam(u+vec2(.006,0.)).r,cam(u).g,cam(u-vec2(.006,0.)).b);
+   c*=.78+.3*sin(u.y*700.);return c*1.25*(1.-dot(q,q)*1.3)+vec3(0.,.03,.02);`},
+ {name:'バグ',tip:'こわれちゃった！？',code:`
+   float k=floor(t*7.),r=hash(vec2(floor(uv.y*14.),k)),o=step(.62,r)*(hash(vec2(r,k))-.5)*.5;
+   float s=.008+.03*step(.8,hash(vec2(k,2.)));vec2 u=uv+vec2(o,0.);
+   vec2 b=floor(uv*vec2(6.,10.));if(hash(b+k)>.93)u+=.25*(vec2(hash(b),hash(b+1.))-.5);
+   return vec3(cam(u+vec2(s,0.)).r,cam(u).g,cam(u-vec2(s,0.)).b);`}
 ];
 
-const N=48; // 過去の映像を何コマ持つか
+const N=40; // 過去の映像を何コマ持つか
 const gl=view.getContext('webgl2',{alpha:false,antialias:false,depth:false});
 const VS=`#version 300 es
 in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
@@ -167,12 +253,14 @@ const HEAD=`#version 300 es
 precision highp float;precision highp sampler2DArray;
 in vec2 v;out vec4 o;
 uniform sampler2D uCam;uniform sampler2DArray uHist;
-uniform vec2 uCover,uHCover,T;uniform float t,asp,uMirror,uHead,uFill;
+uniform vec2 uCover,uHCover,T;uniform float V,t,asp,uMirror,uHead,uFill;
 uniform vec2 uFrom[10],uTo[10];
 #define A vec2(asp,1.)
 vec2 edge(vec2 u){return abs(mod(u+1.,2.)-1.);}
 vec3 cam(vec2 u){u=edge(u);if(uMirror>.5)u.x=1.-u.x;return texture(uCam,(u-.5)*uCover+.5).rgb;}
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+float hash(vec2 p){p=fract(p*vec2(.1031,.1130)+.071);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+float edges(vec2 u){vec2 e=vec2(.0028)/A;float a=lum(cam(u-e)),b=lum(cam(u+e)),c=lum(cam(u+vec2(e.x,-e.y))),d=lum(cam(u+vec2(-e.x,e.y)));return length(vec2(a-b,c-d))*2.;}
 vec3 past(vec2 u,float a){u=(u-.5)*uHCover+.5;a=min(a*${N-2}.,max(uFill-2.,0.));float f=floor(a);
   return mix(texture(uHist,vec3(u,mod(uHead-f+${N}.,${N}.))).rgb,texture(uHist,vec3(u,mod(uHead-f-1.+${N}.,${N}.))).rgb,a-f);}
 `;
@@ -186,21 +274,23 @@ function program(body,flip){
     gl.attachShader(p,h);
   }
   gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
-  const u={};for(const n of ['uCam','uHist','uCover','uHCover','T','t','asp','uMirror','uHead','uFill','uFrom','uTo'])u[n]=gl.getUniformLocation(p,n);
+  const u={};for(const n of ['uCam','uHist','uCover','uHCover','T','V','t','asp','uMirror','uHead','uFill','uFrom','uTo'])u[n]=gl.getUniformLocation(p,n);
   return {p,u};
 }
+const prog=i=>progs[i]||(progs[i]=program(FX[i].code,true));
+const uses=(i,w)=>w==='V'?/\bV\b/.test(FX[i].code):FX[i].code.includes(w);
 function params(target){for(const [k,x] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(target,k,x);}
 function initGL(){
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  progs.length=0;for(const f of FX)progs.push(program(f.code,true));
+  progs.length=0; // 選ばれたときに初めて組み立てる（起動を軽くする）
   copyProg=program('return cam(uv);',false);
   camTex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,camTex);params(gl.TEXTURE_2D);
   fbo=gl.createFramebuffer();histTex=null;hw=hh=0;
 }
 function sizeHistory(asp){
-  const w=Math.round(asp>1?480:480*asp),h=Math.round(asp>1?480/asp:480);
+  const w=Math.round(asp>1?400:400*asp),h=Math.round(asp>1?400/asp:400);
   if(Math.abs(w-hw)<3&&Math.abs(h-hh)<3)return;
   if(histTex)gl.deleteTexture(histTex);
   hw=w;hh=h;head=fill=0;histTex=gl.createTexture();
@@ -232,65 +322,88 @@ function spring(dt){
 
 /* ───────── 描画 ───────── */
 const fromA=new Float32Array(20),toA=new Float32Array(20);
-let mirror=true,now=0;
+let mirror=true,now=0,voice=0,src=video,quality=1;
+const srcAsp=()=>(src.videoWidth||src.width)/(src.videoHeight||src.height);
 function draw(pr,w,h,demo){
   const u=pr.u,asp=w/h;
   gl.viewport(0,0,w,h);gl.useProgram(pr.p);
   gl.uniform1i(u.uCam,0);gl.uniform1i(u.uHist,1);
-  gl.uniform2fv(u.uCover,cover(video.videoWidth/video.videoHeight,asp));
+  gl.uniform2fv(u.uCover,cover(srcAsp(),asp));
   gl.uniform2fv(u.uHCover,cover(hw/hh,asp));
   gl.uniform2f(u.T,demo?.5:touch.x,demo?.5:touch.y);
-  gl.uniform1f(u.t,now);gl.uniform1f(u.asp,asp);gl.uniform1f(u.uMirror,mirror?1:0);
+  gl.uniform1f(u.t,now);gl.uniform1f(u.V,demo?.62:voice);gl.uniform1f(u.asp,asp);gl.uniform1f(u.uMirror,mirror?1:0);
   gl.uniform1f(u.uHead,head);gl.uniform1f(u.uFill,fill);
   if(u.uFrom){
     fromA.fill(9);toA.fill(9);
-    if(demo){fromA[0]=fromA[1]=.5;toA[0]=.5+.2*Math.sin(now*2);toA[1]=.5+.2*Math.cos(now*2.6);}
+    if(demo){fromA[0]=fromA[1]=.5;toA[0]=.68;toA[1]=.66;}
     else pulls.forEach((q,i)=>{fromA[i*2]=q.fx;fromA[i*2+1]=q.fy;toA[i*2]=q.fx+q.dx;toA[i*2+1]=q.fy+q.dy;});
     gl.uniform2fv(u.uFrom,fromA);gl.uniform2fv(u.uTo,toA);
   }
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
 function fit(){
-  const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2,1600/Math.max(r.width,r.height,1));
+  const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2,1600/Math.max(r.width,r.height,1))*quality;
   const w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));
   if(view.width!==w||view.height!==h){view.width=w;view.height=h;}
 }
-const thumbs=[],TS=132;let frame=0,last=0,fresh=true,lastHist=0;
+function pushHistory(){
+  head=(head+1)%N;fill=Math.min(N,fill+1);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,null); // 書き込み中は読まない
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+  gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,histTex,0,head);
+  draw(copyProg,hw,hh,true);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY,histTex);
+}
+function upload(){
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,camTex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+}
+let last=0,fresh=true,lastHist=0,slowN=0,slowT=0;
 function loop(ms){
   requestAnimationFrame(loop);
-  const dt=Math.min(.04,(ms-last)/1000);last=ms;now=ms/1000%3600;spring(dt);
-  if(video.readyState<2||!video.videoWidth||gl.isContextLost()||!$('viewer').hidden||!$('album').hidden)return;
-  fit();
+  const gap=ms-last,dt=Math.min(.04,gap/1000);last=ms;now=ms/1000%3600;spring(dt);
+  if(video.readyState<2||!video.videoWidth||gl.isContextLost()||!$('viewer').hidden||!$('album').hidden){slowN=slowT=0;return;}
+  // 1秒25コマを切る機種では、画質を少しずつ下げて滑らかさを優先（写真の画質はそのまま）
+  if(gap<250){slowT+=gap;if(++slowN===50){if(slowT/slowN>40&&quality>.5)quality*=.8;slowN=slowT=0;}}
+  if(!fresh&&!pulls.length)return; // カメラの新しいコマが来たときだけ描く
+  fit();hear();
   if(fresh){
     if(video.requestVideoFrameCallback)fresh=false;
-    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,camTex);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
-    if(ms-lastHist>28){
-      lastHist=ms;sizeHistory(view.width/view.height);
-      head=(head+1)%N;fill=Math.min(N,fill+1);
-      gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,null); // 書き込み中は読まない
-      gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
-      gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,histTex,0,head);
-      draw(copyProg,hw,hh,true);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY,histTex);
-    }
+    upload();
+    if(uses(cur,'past(')&&ms-lastHist>28){lastHist=ms;sizeHistory(view.width/view.height);pushHistory();}
   }
-  if(frame++%4===0){ // ボタンの中の小さい映像を1つずつ更新
-    const i=(frame>>2)%FX.length;draw(progs[i],TS,TS,true);
-    thumbs[i].drawImage(view,0,view.height-TS,TS,TS,0,0,TS,TS);
-  }
-  draw(progs[cur],view.width,view.height,false);
+  draw(prog(cur),view.width,view.height,false);
+}
+
+/* ───────── こえ（大きさを測るだけ。録音も送信もしない） ───────── */
+let ac=null,mic=null,ear=null,micBusy=false;const wave=new Float32Array(512);
+async function openMic(){
+  try{ // iOSではタップの中で用意する必要がある
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    if(micBusy||mic?.getAudioTracks()[0].readyState==='live')return;micBusy=true;
+    mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    ear=ac.createAnalyser();ear.fftSize=512;ac.createMediaStreamSource(mic).connect(ear);
+    if(stream?.getVideoTracks()[0].readyState==='ended')openCamera();else video.play().catch(()=>{});
+  }catch(e){console.warn(e);toast('マイクを きょか してね');}
+  finally{micBusy=false;}
+}
+function hear(){
+  let v=0;
+  if(ear&&uses(cur,'V')){ear.getFloatTimeDomainData(wave);let q=0;for(const x of wave)q+=x*x;
+    v=Math.min(1,Math.max(0,(10*Math.log10(q/wave.length+1e-9)+46)/36));}
+  voice+=(v-voice)*(v>voice?.55:.14);
 }
 
 /* ───────── カメラ ───────── */
+const small=Math.min(screen.width,screen.height)*(devicePixelRatio||1)<=828; // iPhone 8 など
 let stream=null,facing='user',starting=false;
 async function openCamera(){
   if(starting)return;starting=true;
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error(),{name:'Unsupported'});
     if(stream)stream.getTracks().forEach(t=>t.stop());
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}}});
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:small?1280:1920},height:{ideal:small?720:1080}}});
     const track=stream.getVideoTracks()[0],mode=track.getSettings().facingMode;
     mirror=mode?mode==='user':facing==='user';
     video.srcObject=stream;await video.play();fresh=true;
@@ -312,6 +425,7 @@ $('go').onclick=openCamera;
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';openCamera();};
 document.addEventListener('visibilitychange',()=>{ // ほかのアプリから戻ったとき
   if(document.hidden||!stream)return;
+  if(ac)ac.resume();
   const tr=stream.getVideoTracks()[0];
   if(tr.readyState==='ended')openCamera();else video.play().catch(openCamera);
 });
@@ -321,11 +435,13 @@ let toastT;
 function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200);}
 FX.forEach((f,i)=>{
   const b=document.createElement('button');b.className='fx';
-  const c=document.createElement('canvas');c.width=c.height=TS;thumbs.push(c.getContext('2d'));
+  const c=document.createElement('i'),rows=Math.ceil(FX.length/6); // thumbs.jpg は横6列
+  c.style.backgroundSize=`600% ${rows*100}%`;c.style.backgroundPosition=`${i%6*20}% ${rows>1?Math.floor(i/6)/(rows-1)*100:0}%`;
   b.append(c,f.name);b.onclick=()=>pick(i);$('fx').append(b);
 });
 function pick(i){
-  cur=i;touch={x:.5,y:.5};pulls.length=0;
+  cur=i;touch={x:.5,y:.5};pulls.length=0;fill=0;fresh=true;
+  if(uses(i,'V'))openMic();
   [...$('fx').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   $('fx').children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
   toast(FX[i].tip);
@@ -346,9 +462,9 @@ $('shot').onclick=async()=>{
     const asp=view.width/view.height,c=cover(video.videoWidth/video.videoHeight,asp);
     let h=Math.max(view.height,video.videoHeight*c[1]);h=Math.min(h,2400,2400/asp);
     const w=Math.round(h*asp);h=Math.round(h);
-    view.width=w;view.height=h;draw(progs[cur],w,h,false);
+    view.width=w;view.height=h;draw(prog(cur),w,h,false);
     const out=document.createElement('canvas');out.width=w;out.height=h;out.getContext('2d').drawImage(view,0,0);
-    fit();draw(progs[cur],view.width,view.height,false);
+    fit();draw(prog(cur),view.width,view.height,false);
     $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
     const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.92));
     if(!blob)throw Error('toBlob');
