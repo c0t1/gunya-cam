@@ -1,0 +1,3 @@
+MediaPipe Face Mesh 0.4.1633559619 (@mediapipe/face_mesh) — Copyright The MediaPipe Authors, Apache License 2.0
+https://www.apache.org/licenses/LICENSE-2.0  /  https://github.com/google-ai-edge/mediapipe
+ファイルは配布物のまま変更していない。

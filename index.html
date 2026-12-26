@@ -62,6 +62,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
   padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center}
 .big{min-height:64px;padding:0 34px;border-radius:32px;background:var(--red);color:#fff;font-size:22px}
 .plain{min-height:64px;padding:0 26px;border-radius:32px;background:var(--ink);color:var(--paper);font-size:18px}
+#start{touch-action:manipulation}
 #start h1{font-size:clamp(52px,15vw,104px);line-height:1;display:flex}
 #start h1 span{display:inline-block;animation:gun 2.6s ease-in-out infinite;transform-origin:50% 90%}
 #start h1 span:nth-child(2){animation-delay:-.6s}#start h1 span:nth-child(3){animation-delay:-1.2s}#start h1 span:nth-child(4){animation-delay:-1.8s}
@@ -120,7 +121,7 @@ const view=$('view'),video=$('video');
    cam(uv): カメラの色 / past(uv,0〜1): 過去の映像(1が一番昔)
    V: 声の大きさ0〜1(使うとマイクを開く) / edges(uv): りんかく / hash(vec2): でたらめな数
    足したら tools/make-thumbs.py でボタンの絵(thumbs.jpg)を作り直す */
-const FX=[
+const KIDS=[
  {name:'ひっぱる',tip:'ゆびで ひっぱって！',code:`
    for(int i=0;i<10;i++){vec2 d=(uv-uTo[i])*A;uv-=(uTo[i]-uFrom[i])*exp(-dot(d,d)/.035);}
    return cam(uv);`},
@@ -245,6 +246,7 @@ const FX=[
    return vec3(cam(u+vec2(s,0.)).r,cam(u).g,cam(u-vec2(s,0.)).b);`}
 ];
 
+let FX=KIDS,pro=null; // pro: タイトルを3回タップで入るおとなモード（pro.js）
 const N=40; // 過去の映像を何コマ持つか
 const gl=view.getContext('webgl2',{alpha:false,antialias:false,depth:false});
 const VS=`#version 300 es
@@ -253,7 +255,8 @@ const HEAD=`#version 300 es
 precision highp float;precision highp sampler2DArray;
 in vec2 v;out vec4 o;
 uniform sampler2D uCam;uniform sampler2DArray uHist;
-uniform vec2 uCover,uHCover,T;uniform float V,t,asp,uMirror,uHead,uFill;
+uniform vec2 uCover,uHCover,T;uniform float P;uniform vec4 uBox[8];uniform vec3 uEye[4],uMouth[2];uniform sampler2D uMask;
+uniform float V,t,asp,uMirror,uHead,uFill;
 uniform vec2 uFrom[10],uTo[10];
 #define A vec2(asp,1.)
 vec2 edge(vec2 u){return abs(mod(u+1.,2.)-1.);}
@@ -261,10 +264,11 @@ vec3 cam(vec2 u){u=edge(u);if(uMirror>.5)u.x=1.-u.x;return texture(uCam,(u-.5)*u
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 float hash(vec2 p){p=fract(p*vec2(.1031,.1130)+.071);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float edges(vec2 u){vec2 e=vec2(.0028)/A;float a=lum(cam(u-e)),b=lum(cam(u+e)),c=lum(cam(u+vec2(e.x,-e.y))),d=lum(cam(u+vec2(-e.x,e.y)));return length(vec2(a-b,c-d))*2.;}
+vec3 mask(vec2 u){return texture(uMask,u).rgb;}
 vec3 past(vec2 u,float a){u=(u-.5)*uHCover+.5;a=min(a*${N-2}.,max(uFill-2.,0.));float f=floor(a);
   return mix(texture(uHist,vec3(u,mod(uHead-f+${N}.,${N}.))).rgb,texture(uHist,vec3(u,mod(uHead-f-1.+${N}.,${N}.))).rgb,a-f);}
 `;
-const progs=[];let copyProg,camTex,histTex,fbo,hw=0,hh=0,head=0,fill=0;
+let progs=new Map(),copyProg,camTex,histTex,fbo,hw=0,hh=0,head=0,fill=0;
 function program(body,flip){
   const s=HEAD+`vec3 fx(vec2 uv){${body}}void main(){o=vec4(fx(${flip?'vec2(v.x,1.-v.y)':'v'}),1.);}`;
   const p=gl.createProgram();
@@ -274,17 +278,17 @@ function program(body,flip){
     gl.attachShader(p,h);
   }
   gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
-  const u={};for(const n of ['uCam','uHist','uCover','uHCover','T','V','t','asp','uMirror','uHead','uFill','uFrom','uTo'])u[n]=gl.getUniformLocation(p,n);
+  const u={};for(const n of ['uCam','uHist','uCover','uHCover','T','V','P','uBox','uEye','uMouth','uMask','t','asp','uMirror','uHead','uFill','uFrom','uTo'])u[n]=gl.getUniformLocation(p,n);
   return {p,u};
 }
-const prog=i=>progs[i]||(progs[i]=program(FX[i].code,true));
+const prog=i=>{const f=FX[i];if(!progs.has(f))progs.set(f,program(f.code,true));return progs.get(f);};
 const uses=(i,w)=>w==='V'?/\bV\b/.test(FX[i].code):FX[i].code.includes(w);
 function params(target){for(const [k,x] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(target,k,x);}
 function initGL(){
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  progs.length=0; // 選ばれたときに初めて組み立てる（起動を軽くする）
+  progs=new Map(); // 選ばれたときに初めて組み立てる（起動を軽くする）
   copyProg=program('return cam(uv);',false);
   camTex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,camTex);params(gl.TEXTURE_2D);
   fbo=gl.createFramebuffer();histTex=null;hw=hh=0;
@@ -339,6 +343,7 @@ function draw(pr,w,h,demo){
     else pulls.forEach((q,i)=>{fromA[i*2]=q.fx;fromA[i*2+1]=q.fy;toA[i*2]=q.fx+q.dx;toA[i*2+1]=q.fy+q.dy;});
     gl.uniform2fv(u.uFrom,fromA);gl.uniform2fv(u.uTo,toA);
   }
+  if(pro)pro.uniforms(u);
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
 function fit(){
@@ -353,7 +358,7 @@ function pushHistory(){
   gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,histTex,0,head);
   draw(copyProg,hw,hh,true);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  gl.bindTexture(gl.TEXTURE_2D_ARRAY,histTex);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,histTex);
 }
 function upload(){
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,camTex);
@@ -367,13 +372,14 @@ function loop(ms){
   // 1秒25コマを切る機種では、画質を少しずつ下げて滑らかさを優先（写真の画質はそのまま）
   if(gap<250){slowT+=gap;if(++slowN===50){if(slowT/slowN>40&&quality>.5)quality*=.8;slowN=slowT=0;}}
   if(!fresh&&!pulls.length)return; // カメラの新しいコマが来たときだけ描く
-  fit();hear();
+  fit();hear();if(pro&&fresh)pro.track(ms);
   if(fresh){
     if(video.requestVideoFrameCallback)fresh=false;
     upload();
     if(uses(cur,'past(')&&ms-lastHist>28){lastHist=ms;sizeHistory(view.width/view.height);pushHistory();}
   }
   draw(prog(cur),view.width,view.height,false);
+  if(pro)pro.live();
 }
 
 /* ───────── こえ（大きさを測るだけ。録音も送信もしない） ───────── */
@@ -433,17 +439,24 @@ document.addEventListener('visibilitychange',()=>{ // ほかのアプリから�
 /* ───────── ボタン ───────── */
 let toastT;
 function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200);}
-FX.forEach((f,i)=>{
-  const b=document.createElement('button');b.className='fx';
-  const c=document.createElement('i'),rows=Math.ceil(FX.length/6); // thumbs.jpg は横6列
-  c.style.backgroundSize=`600% ${rows*100}%`;c.style.backgroundPosition=`${i%6*20}% ${rows>1?Math.floor(i/6)/(rows-1)*100:0}%`;
-  b.append(c,f.name);b.onclick=()=>pick(i);$('fx').append(b);
-});
+function buttons(){
+  $('fx').textContent='';
+  FX.forEach((f,i)=>{
+    const b=document.createElement('button');b.className='fx';
+    if(!pro){
+      const c=document.createElement('i'),rows=Math.ceil(FX.length/6); // thumbs.jpg は横6列
+      c.style.backgroundSize=`600% ${rows*100}%`;c.style.backgroundPosition=`${i%6*20}% ${rows>1?Math.floor(i/6)/(rows-1)*100:0}%`;b.append(c);
+    }
+    b.append(f.name);b.onclick=()=>pick(i);$('fx').append(b);
+  });
+}
+buttons();
 function pick(i){
   cur=i;touch={x:.5,y:.5};pulls.length=0;fill=0;fresh=true;
   if(uses(i,'V'))openMic();
   [...$('fx').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   $('fx').children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  if(pro)pro.picked(i);
   toast(FX[i].tip);
 }
 
@@ -463,7 +476,7 @@ $('shot').onclick=async()=>{
     let h=Math.max(view.height,video.videoHeight*c[1]);h=Math.min(h,2400,2400/asp);
     const w=Math.round(h*asp);h=Math.round(h);
     view.width=w;view.height=h;draw(prog(cur),w,h,false);
-    const out=document.createElement('canvas');out.width=w;out.height=h;out.getContext('2d').drawImage(view,0,0);
+    const out=document.createElement('canvas');out.width=w;out.height=h;const oc=out.getContext('2d');oc.drawImage(view,0,0);if(pro)pro.stamp(oc,w,h);
     fit();draw(prog(cur),view.width,view.height,false);
     $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
     const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.92));
@@ -511,6 +524,19 @@ async function badge(){
   }catch(_){}
 }
 badge();
+
+/* ───────── タイトルを3回タップで Pro ⇄ ふつう ───────── */
+let taps=[];
+$('start').addEventListener('click',async e=>{
+  if(e.target.closest('button'))return;
+  const n=performance.now();taps=taps.filter(t=>n-t<1200);taps.push(n);if(taps.length<3)return;taps=[];
+  if(pro)pro.leave();
+  else{
+    if(!window.proMode)await new Promise((ok,ng)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='pro.css';document.head.append(l);
+      const c=document.createElement('script');c.src='pro.js';c.onload=ok;c.onerror=ng;document.head.append(c);}).catch(()=>{});
+    if(window.proMode)window.proMode.enter();
+  }
+});
 
 if(!gl){$('msg').textContent='このブラウザでは エフェクトを うごかせません（WebGL2が必要です）。';$('go').hidden=true;}
 else{

@@ -1,0 +1,42 @@
+/* おとなモード。映像が主役なので、操作は文字と目盛りだけ */
+body.pro{--ink:#14121f;--paper:#f1ebdc;--thumb:0px;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.pro #start{background:var(--ink);color:var(--paper)}
+.pro #for{color:var(--red);font-weight:800;letter-spacing:.04em}
+.pro #toast{border-radius:4px;font-size:14px;top:calc(56px + env(safe-area-inset-top));padding:7px 12px}
+#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.pro #hud{display:block}
+#bar,#dial,#tabs{display:none}
+.pro #bar{position:absolute;left:max(14px,var(--l));right:max(14px,var(--r));top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;color:var(--paper);pointer-events:none}
+#read{font:600 12px/1.4 ui-monospace,Menlo,monospace;background:rgba(20,18,31,.62);padding:6px 9px;border-radius:4px;white-space:pre}
+#quit{pointer-events:auto;min-width:44px;min-height:40px;padding:0 14px;border-radius:4px;background:rgba(20,18,31,.62);font-size:14px}
+.pro #app::before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:300px;background:linear-gradient(transparent,rgba(20,18,31,.88) 62%);pointer-events:none}
+.pro #tabs,.pro #fx,.pro #dial,.pro #keys,.pro #bar{z-index:2}
+.pro #tabs{position:absolute;left:0;right:0;bottom:calc(196px + var(--b));display:flex;gap:4px;padding:0 max(12px,var(--l));overflow-x:auto;scrollbar-width:none}
+#tabs button{min-height:36px;padding:0 11px;font-size:13px;color:var(--paper);opacity:.72;white-space:nowrap;border-bottom:3px solid transparent}
+#tabs button[aria-pressed=true]{opacity:1;border-color:var(--red)}
+.pro #fx{bottom:calc(144px + var(--b));gap:6px;padding:4px max(12px,var(--r)) 4px max(12px,var(--l))}
+.pro .fx{width:auto;height:42px;justify-content:center;padding:0 14px;border-radius:4px;font:800 17px/1 -apple-system,"Hiragino Sans",sans-serif;letter-spacing:.01em;color:var(--paper);text-shadow:none;background:rgba(241,235,220,.13)}
+.pro .fx[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.pro #dial{position:absolute;left:max(16px,var(--l));right:max(16px,var(--r));bottom:calc(98px + var(--b));display:flex;align-items:center;gap:12px;color:var(--paper);font-size:13px}
+#dial output{font:600 13px ui-monospace,Menlo,monospace;min-width:2.2em;text-align:right}
+#knob{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:40px;margin:0;touch-action:none;
+  background:repeating-linear-gradient(90deg,rgba(241,235,220,.55) 0 1px,transparent 1px 5%) center/100% 12px no-repeat}
+#knob::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:34px;border-radius:2px;background:var(--red)}
+#knob::-moz-range-thumb{width:8px;height:34px;border:0;border-radius:2px;background:var(--red)}
+.pro #keys{bottom:calc(10px + var(--b))}
+.pro #shot{width:76px;height:76px;background:var(--paper);border:5px solid var(--ink);box-shadow:0 0 0 3px var(--paper)}
+.pro .key{border-radius:10px;box-shadow:none;width:52px;height:52px;background:rgba(241,235,220,.16)}
+.pro .sheet:not(#start){background:var(--ink);color:var(--paper)}
+@media (orientation:landscape){
+  .pro #app::before{height:190px}
+  .pro #tabs{right:calc(110px + var(--r));bottom:calc(92px + var(--b))}
+  .pro #fx{right:calc(110px + var(--r));bottom:calc(42px + var(--b))}
+  .pro #dial{right:calc(120px + var(--r));bottom:calc(2px + var(--b))}
+  .pro #keys{top:44px;bottom:0;right:calc(14px + var(--r))}
+}
+@media (min-width:700px) and (min-height:600px){
+  .pro #keys{bottom:calc(18px + var(--b))}.pro #shot{width:92px;height:92px}
+  .pro .fx{height:52px;font-size:21px}#tabs button{font-size:16px;min-height:44px}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){.pro #dial{bottom:calc(126px + var(--b))}.pro #fx{bottom:calc(172px + var(--b))}.pro #tabs{bottom:calc(238px + var(--b))}}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){.pro #tabs{bottom:calc(116px + var(--b))}.pro #fx{bottom:calc(52px + var(--b))}.pro #keys{top:70px;bottom:0}}
