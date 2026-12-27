@@ -24,6 +24,8 @@
 
 - 書き順は `moji.js`（[KanjiVG](https://kanjivg.tagaini.net/)、© Ulrich Apel、CC BY-SA 3.0）。このファイルだけ同じ CC BY-SA 3.0
 
+- 声は `koe/`（VOICEVOX:春日部つむぎ で作った音声）。使うときは「VOICEVOX:春日部つむぎ」の表記が必要
+
 ## Pro モード（おとな用）
 
 タイトル画面（ボタン以外）を3回タップで切り替え。もう一度3回タップで戻る。開き直すと、いつも子ども用から始まる。
