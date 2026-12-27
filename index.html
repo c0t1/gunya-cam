@@ -68,7 +68,22 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #start h1 span:nth-child(2){animation-delay:-.6s}#start h1 span:nth-child(3){animation-delay:-1.2s}#start h1 span:nth-child(4){animation-delay:-1.8s}
 @keyframes gun{0%,100%{transform:skewX(-14deg) scale(1.08,.9)}50%{transform:skewX(14deg) scale(.9,1.14)}}
 #for{font-size:20px;margin-top:-12px}
+#credit a{color:inherit}
 #credit{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));font-size:13px}
+#gate{gap:14px;touch-action:none}
+#ask{font-size:clamp(20px,6vw,34px)}
+#ask b{font-size:1.5em;color:#a81a0c}
+#pad{width:min(88vw,66vh);height:min(88vw,66vh);touch-action:none}
+#pad rect{fill:var(--paper)}#pad path,#pad polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#pad .cross{stroke:#e9d9a0;stroke-width:.7;stroke-dasharray:2.5 2.5}
+#ghost path{stroke:#dccfa6;stroke-width:9}
+#ink0{stroke:#ffb02e;stroke-width:9;opacity:.55}
+#done path,#ink{stroke:var(--ink);stroke-width:9}
+#from circle{fill:var(--red)}#from text{fill:#fff;font-size:8.5px}
+#run{fill:var(--red);opacity:.75}
+#maru{stroke:var(--red);stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;visibility:hidden}
+#pad.ok #maru{visibility:visible;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-out}
+@media (orientation:landscape) and (max-height:500px){#gate{flex-direction:row;gap:28px}#ask{font-size:22px;white-space:nowrap}#pad{width:86vh;height:86vh}}
 #msg{font-size:17px;line-height:1.7;max-width:26em}
 #viewer{background:var(--ink);z-index:6}
 #viewer img{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:18px;-webkit-touch-callout:default}
@@ -100,7 +115,11 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
   <p id="for">for えーたん</p>
   <p id="msg">カメラを つかうよ。<br>しゃしんは このきかいの なかだけ。</p>
   <button class="big" id="go">はじめる</button>
-  <p id="credit">© 2026 kakko</p>
+  <p id="credit">© 2026 kakko　<a href="https://kanjivg.tagaini.net/">書き順 KanjiVG</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>)</p>
+</div>
+<div class="sheet" id="gate" hidden>
+  <p id="ask"></p>
+  <svg id="pad" viewBox="0 0 109 109" role="img" aria-label="なぞりがき"><rect x="1" y="1" width="107" height="107" rx="10"/><path class="cross" d="M54.5 5V104M5 54.5H104"/><g id="ghost"></g><polyline id="ink0"/><g id="done"></g><polyline id="ink"/><circle id="run" r="3"/><g id="from"><circle r="6.2"/><text text-anchor="middle" dy="2.9"></text></g><path id="maru" pathLength="1" d="M56 57c-5-8 7-14 12-6s-3 20-15 19-20-15-13-27 26-17 38-6 13 31 1 43-34 14-47 1-16-37-2-51 39-18 55-4 21 41 6 57"/></svg>
 </div>
 <div class="sheet" id="viewer" hidden>
   <img id="photo" alt="とったしゃしん">
@@ -110,6 +129,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
   <div id="grid"></div><button class="plain" id="albumBack">カメラに もどる</button>
 </div>
 
+<script src="moji.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -427,7 +447,59 @@ async function openCamera(){
     $('go').textContent='もういちど';$('start').hidden=false;
   }finally{starting=false;}
 }
-$('go').onclick=openCamera;
+$('go').onclick=()=>{ // 子ども用は、ひと文字なぞるとカメラが開く（Proは素通り）
+  if(pro||passed||typeof MOJI==='undefined')openCamera();else gate();
+};
+
+/* ───────── なぞりがき ───────── */
+let passed=false,tr=null; // tr: {c 文字, s 全画の点, k いまの画, i どこまで進んだか}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(_){}}
+function gate(){
+  let seen=[];try{seen=JSON.parse(localStorage.getItem('moji')||'[]');}catch(_){}
+  const num=Math.random()<.3,all=Object.keys(MOJI).filter(c=>/\d/.test(c)===num),fresh=all.filter(c=>!seen.includes(c)),from=fresh.length?fresh:all; // 数字は3割。最近出た文字は出さない
+  const c=from[Math.random()*from.length|0];
+  try{localStorage.setItem('moji',JSON.stringify([...seen,c].slice(-20)));}catch(_){}
+  startTrace(c);
+}
+function startTrace(c){
+  $('ask').innerHTML='「<b></b>」を なぞってね';$('ask').querySelector('b').textContent=c;
+  $('ghost').innerHTML=MOJI[c].map(d=>`<path d="${d}"/>`).join('');$('done').textContent='';$('pad').classList.remove('ok');
+  $('gate').hidden=false;
+  tr={c,k:0,i:0,p:null,s:[...$('ghost').children].map(e=>{const L=e.getTotalLength(),n=Math.max(2,Math.ceil(L/1.5));return Array.from({length:n+1},(_,i)=>{const q=e.getPointAtLength(L*i/n);return[q.x,q.y];});})};
+  stroke();say(c);requestAnimationFrame(guide);
+}
+const line=a=>a.map(q=>q.join()).join(' ');
+function stroke(){
+  const q=tr.s[tr.k];tr.i=0;$('ink').setAttribute('points','');$('ink0').setAttribute('points',line(q));
+  $('from').setAttribute('transform',`translate(${q[0]})`);$('from').querySelector('text').textContent=tr.k+1;$('from').style.display='';
+}
+function guide(ms){ // 赤い玉が、書く向きを見せて走る
+  if($('gate').hidden||!tr||tr.k>=tr.s.length){$('run').style.display='none';return;}
+  const q=tr.s[tr.k],n=q.length-1-tr.i,a=ms/1000*30%(n+22),e=q[Math.min(q.length-1,tr.i+(a|0))];
+  $('run').style.display='';$('run').setAttribute('cx',e[0]);$('run').setAttribute('cy',e[1]);requestAnimationFrame(guide);
+}
+function trace(x,y){
+  const q=tr.s[tr.k],near=j=>Math.hypot(q[j][0]-x,q[j][1]-y);
+  if(tr.i===0&&near(0)>17)return; // かきはじめは決まった所から
+  for(let j=Math.min(q.length-1,tr.i+7);j>tr.i;j--)if(near(j)<12){tr.i=j;break;} // すぐ先しか見ないので、とばし書きはできない
+  if(!tr.i)return;
+  $('from').style.display='none';$('ink').setAttribute('points',line(q.slice(0,tr.i+1)));
+  if(tr.i<q.length-1)return;
+  $('done').append($('ghost').children[tr.k].cloneNode());$('ink').setAttribute('points','');$('ink0').setAttribute('points','');
+  tr.p=null;tr.lift=true;tr.k++; // 次の画は、いちど指をはなしてから
+  if(tr.k<tr.s.length)stroke();
+  else{$('pad').classList.add('ok');$('ask').textContent='よく できました！';say(tr.c+'。よくできました');passed=true;setTimeout(()=>{$('gate').hidden=true;tr=null;openCamera();},1500);}
+}
+const spot=e=>{const m=$('pad').getScreenCTM().inverse();return[e.clientX*m.a+m.e,e.clientY*m.d+m.f];};
+$('pad').addEventListener('pointerdown',e=>{if(!tr||tr.k>=tr.s.length||!e.isPrimary)return;e.preventDefault();try{$('pad').setPointerCapture(e.pointerId)}catch(_){}tr.lift=false;tr.p=spot(e);trace(...tr.p);});
+$('pad').addEventListener('pointermove',e=>{
+  if(!tr?.p||tr.lift||!e.isPrimary)return;
+  const [ax,ay]=tr.p,[bx,by]=spot(e),n=Math.ceil(Math.hypot(bx-ax,by-ay)/2);
+  for(let i=1;i<=n&&tr&&!tr.lift;i++)trace(ax+(bx-ax)*i/n,ay+(by-ay)*i/n); // はやく書いても間をうめる
+  if(tr&&!tr.lift)tr.p=[bx,by];
+});
+for(const n of ['pointerup','pointercancel'])$('pad').addEventListener(n,()=>{if(tr)tr.p=null;});
+$('gate').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';openCamera();};
 document.addEventListener('visibilitychange',()=>{ // ほかのアプリから戻ったとき
   if(document.hidden||!stream)return;
